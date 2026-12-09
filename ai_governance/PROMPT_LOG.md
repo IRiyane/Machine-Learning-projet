@@ -536,7 +536,7 @@ Il n'y a pas de fuite détectée. Le F1 de la régression logistique passe de 0,
 - **Student** — Lucas Goutodier
 - **AI model** — Not recorded
 - **Purpose** — Explain the cleaning and topic-split code of the Week 3 notebook line by line and check for leakage between training, the familiar-topic test and the unseen-topic test.
-- **Checks** — Gave the AI only the code of sections 1 and 2 and the split sizes printed by the notebook. Asked it not to change the split and to state its assumptions. Compared each claim with the assertions and the split summary table in the [Week 3 notebook](../notebooks/Week3.ipynb). The error found is recorded in the [AI audit](../AI_AUDIT.md).
+- **Checks** — Gave the AI only the code of sections 1 and 2 and the split sizes printed by the notebook. Asked it not to change the split and to state its assumptions. Compared each claim with the assertions and the split summary table in the [Week 3 notebook](../notebooks/Week3.ipynb). The error found is recorded in the [AI audit](AI_AUDIT.md).
 
 ### Exact prompt
 
@@ -607,7 +607,7 @@ Rapport final en LaTeX : [Report_Group_XX.tex](../report/Report_Group_XX.tex). I
 - résultats des huit modèles sur les deux tests ;
 - discussion : modèle recommandé, limites, état de l'art, déclaration de l'usage de l'IA.
 
-Le soft vote est recommandé : 0,62 % de faux positifs et un F1 de 0,903 sur les sujets inédits. Les intervalles de confiance proposés dans ce premier jet ont ensuite été limités aux modèles dont le bootstrap est calculé dans le notebook Week 4 (voir l'[audit](../AI_AUDIT.md)).
+Le soft vote est recommandé : 0,62 % de faux positifs et un F1 de 0,903 sur les sujets inédits. Les intervalles de confiance proposés dans ce premier jet ont ensuite été limités aux modèles dont le bootstrap est calculé dans le notebook Week 4 (voir l'[audit](AI_AUDIT.md)).
 
 ## 2026-12-09 — Second review of the final report
 
@@ -629,4 +629,4 @@ Cinq corrections proposées :
 - une phrase de conclusion inutile sur la baseline ;
 - l'emploi du mot « overfitting » pour l'écart entre sujets connus et inédits.
 
-Le dernier point est une erreur de fond : au sens du cours, l'overfitting compare l'erreur d'entraînement et l'erreur de test. Ici, l'écart vient d'un changement de distribution. La phrase a été corrigée dans le rapport (voir l'[audit](../AI_AUDIT.md)).
+Le dernier point est une erreur de fond : au sens du cours, l'overfitting compare l'erreur d'entraînement et l'erreur de test. Ici, l'écart vient d'un changement de distribution. La phrase a été corrigée dans le rapport (voir l'[audit](AI_AUDIT.md)).
