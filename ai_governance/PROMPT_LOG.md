@@ -517,3 +517,103 @@ Il n'y a pas de fuite détectée. Le F1 de la régression logistique passe de 0,
 - l'analyse des erreurs et des limites ;
 - la variabilité selon les sujets réservés ;
 - la déclaration de l'usage de l'IA.
+
+## 2026-12-09 — Explain the topic split and check for leakage
+
+- **Student** — Lucas Goutodier
+- **AI model** — Not recorded
+- **Purpose** — Explain the cleaning and topic-split code of the Week 3 notebook line by line and check for leakage between training, the familiar-topic test and the unseen-topic test.
+- **Checks** — Gave the AI only the code of sections 1 and 2 and the split sizes printed by the notebook. Asked it not to change the split and to state its assumptions. Compared each claim with the assertions and the split summary table in the [Week 3 notebook](../notebooks/Week3.ipynb). The error found is recorded in the [AI audit](../AI_AUDIT.md).
+
+### Exact prompt
+
+> Voici le code de nettoyage et de découpage des données de notre projet de machine learning (détection d'essais écrits par une IA, dataset DAIGT v2, colonnes text, label et prompt_name).
+>
+> [Code des sections 1 et 2 de `notebooks/Week3.ipynb` : chargement, suppression des doublons normalisés, `GroupShuffleSplit`, construction du test sur sujets connus et assertions.]
+>
+> Sortie du notebook : 44 868 essais au départ, 12 lignes de doublons supprimées, 44 856 essais sur 15 sujets. Entraînement : 19 035 humains et 14 639 IA sur 12 sujets. Test sur sujets connus : 4 162 humains et 1 429 IA. Test sur sujets inédits : 4 162 humains et 1 429 IA sur 3 sujets.
+>
+> Explique ligne par ligne ce que fait chaque étape, en particulier la suppression des doublons, GroupShuffleSplit et la construction du test sur sujets connus. Vérifie ensuite s'il y a une fuite de données entre l'entraînement, le test sur sujets connus et le test sur sujets inédits.
+> Contraintes : ne propose pas de modifier le split, appuie-toi uniquement sur le code donné, et signale clairement toute hypothèse que tu fais.
+
+### Output
+
+L'IA explique chaque étape :
+- `dropna` ne retire aucune ligne ici ;
+- la normalisation (NFKC, casefold, espaces) sert uniquement à détecter les doublons, et `keep=False` supprime toutes les copies (12 lignes) ;
+- avec un entier, `test_size=3` réserve 3 sujets entiers à `GroupShuffleSplit` ;
+- le test sur sujets connus est tiré classe par classe pour reproduire les effectifs du test inédit (4 162 humains, 1 429 IA).
+
+Verdict sur les fuites :
+- aucun essai n'est partagé entre les trois ensembles, ce que garantit la dernière assertion ;
+- le partage des sujets entre l'entraînement et le test connu est voulu, puisqu'il sert à mesurer la performance sur des sujets vus ;
+- aucun sujet inédit n'apparaît dans l'entraînement.
+
+Risque résiduel signalé : des quasi-doublons (ponctuation, fautes de frappe) ne seraient pas détectés par la normalisation.
+
+Erreur relevée : l'IA affirme que `assert familiar_topics <= train_topics` confirme que les 12 sujets sont tous dans le test connu, et que c'est vrai « par construction ». L'assertion vérifie seulement que ses sujets font partie de ceux de l'entraînement. Le chiffre de 12 vient du tableau récapitulatif. L'IA mentionne aussi une « hypothèse 4 » qu'elle n'a jamais définie.
+
+## 2026-12-09 — Week-by-week checklist of the course requirements
+
+- **Student** — Riyane Idrissi Kaitouni
+- **AI model** — Claude Code (Claude Sonnet 5.5, `claude-sonnet-5-5`)
+- **Purpose** — List what each milestone required and mark what the repository already covers.
+- **Checks** — Compared the course requirements summarised in the prompt log with the notebooks, reports and governance files on `main`. Searched the notebooks and reports for bootstrap, calibration, state of the art, error analysis and risks.
+
+### Exact prompt
+
+> ok a part ca mtn il reste quoi a faire, tu sais quoi fait la liste de chaque chose qu'il fallait faire chaque semaine et coche ou pas
+
+### Output
+
+Liste par semaine :
+- **Week 1** : spécification complète.
+- **Week 2** : EDA, nettoyage, split anti-fuite et baseline faits. Manquent la calibration justifiée, l'état de l'art, le pipeline « autoML v0.1 » et les risques.
+- **Week 3** : versions avancées, ensemble, DistilBERT et comparaison avec la baseline faits. Manquent les intervalles de confiance et l'analyse des erreurs.
+- **Week 4** : rapport final et oral à faire.
+- **Gouvernance** : `CONTRIBUTIONS.md` vide, une seule erreur dans `AI_AUDIT.md`, aucun prompt de Lucas.
+
+Priorités : le rapport final, la gouvernance, puis les intervalles de confiance et l'analyse des erreurs.
+
+## 2026-12-09 — Write the final report
+
+- **Student** — Riyane Idrissi Kaitouni
+- **AI model** — Claude Code (Claude Sonnet 5.5, `claude-sonnet-5-5`)
+- **Purpose** — Draft the final report in English from the Week 3 and Week 4 results, using notions from the course.
+- **Checks** — Attached Lesson 2 (model selection), Lesson 3 (evaluation metrics) and Lecture 6 (ensemble learning and grid search). Every score was taken from the saved outputs of the Week 3 and Week 4 notebooks. Recomputed precision, recall, F1 and false-positive rate from the confusion counts, and checked that they match the notebooks.
+
+### Exact prompt
+
+> ok commencon le rapport /humanizer:humanizer , Soit concis et clair n'oublie pas que nous sommes des etudiants. Tu peu si necessaire utiliser des notions du cours
+
+### Output
+
+Rapport final en LaTeX : [Report_Group_XX.tex](../report/Report_Group_XX.tex). Il suit le plan demandé :
+- business scope, formalisation avec le risque empirique et les métriques du cours ;
+- données et méthodologie : nettoyage, split par sujets, folds groupés, hyperparamètres ;
+- résultats des huit modèles sur les deux tests ;
+- discussion : modèle recommandé, limites, état de l'art, déclaration de l'usage de l'IA.
+
+Le soft vote est recommandé : 0,62 % de faux positifs et un F1 de 0,903 sur les sujets inédits. Les intervalles de confiance proposés dans ce premier jet ont ensuite été limités aux modèles dont le bootstrap est calculé dans le notebook Week 4 (voir l'[audit](../AI_AUDIT.md)).
+
+## 2026-12-09 — Second review of the final report
+
+- **Student** — Riyane Idrissi Kaitouni
+- **AI model** — Claude Code (Claude Sonnet 5.5, `claude-sonnet-5-5`)
+- **Purpose** — Review the final report again for unclear or AI-sounding sentences and list what should change.
+- **Checks** — Asked for a list of changes instead of a rewrite. Checked the flagged definition of overfitting against Lesson 2.
+
+### Exact prompt
+
+> ok refait un /humanizer:humanizer pour etre sur et dit moi ce qui devrait etre modifier
+
+### Output
+
+Cinq corrections proposées :
+- deux phrases de suite qui commencent par « Every » ;
+- une phrase mal construite sur le TF-IDF par caractères ;
+- une tournure « not only » à rendre directe ;
+- une phrase de conclusion inutile sur la baseline ;
+- l'emploi du mot « overfitting » pour l'écart entre sujets connus et inédits.
+
+Le dernier point est une erreur de fond : au sens du cours, l'overfitting compare l'erreur d'entraînement et l'erreur de test. Ici, l'écart vient d'un changement de distribution. La phrase a été corrigée dans le rapport (voir l'[audit](../AI_AUDIT.md)).
