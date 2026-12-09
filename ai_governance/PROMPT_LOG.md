@@ -392,3 +392,128 @@ Pour le vote souple, le total passe de **65 à 258 erreurs**. Les fausses alerte
 :codex-file-citation{path="C:/Users/natha/Documents/GitHub/Machine-Learning-projet/report/Project-Report.pdf" purpose="output"}
 
 [PDF report](../report/Project-Report.pdf#page=2)
+
+## 2026-11-20 — Coherence review of the notebook and project documents
+
+- **Student** — Riyane Idrissi Kaitouni
+- **AI model** — Claude Code (Claude Opus 5.5, `claude-opus-5-5`)
+- **Purpose** — Check that the Week 2 notebook and the project documents are consistent with each other.
+- **Checks** — Read every tracked document and dumped all notebook cells with their outputs. Recounted duplicates in the raw CSV (exact, stripped, case- and whitespace-normalized), the number of topics, the AI share per topic, and the number of essays under 50 words.
+
+### Exact prompt
+
+> ok verifie un peu mon code et dit moi si tot est coherent, verifie aussi les autres docs
+
+### Output
+
+Le code tourne et le Dummy est bien justifié, mais le notebook ne suit pas le protocole de la spécification. Le split est aléatoire sur 10 000 essais, avec `StratifiedKFold(5)`. La spec prévoit au contraire 3 sujets réservés, un test « sujets vus » aux mêmes effectifs par classe et 3 plis groupés par sujet. TF-IDF + régression logistique est importé mais pas entraîné. La part d'IA varie de 14 % à 70 % selon le sujet, donc le choix des sujets réservés doit être justifié. Côté documents : le chiffre de 12 doublons n'est pas reproduit par le notebook, la spec annonce environ 40 features stylistiques alors que la baseline utilise TF-IDF, `requirements.txt` est vide et les trois fichiers de gouvernance sont vides.
+
+## 2026-11-27 — What the governance policy requires and next steps
+
+- **Student** — Riyane Idrissi Kaitouni
+- **AI model** — Claude Code (Claude Opus 5.5, `claude-opus-5-5`)
+- **Purpose** — Turn the course's Project Brief & Governance Policy into a concrete action plan for the team.
+- **Checks** — Read the two-page policy PDF and compared it with the current repository layout, the prompt log, the empty contribution and audit files, the Week 2 report, and the notebook code.
+
+### Exact prompt
+
+> attend en fait je comprend plus c'est qoi ce que je doit faire avec ce nouveau fichier, concretement c quoi la marche a suivre et quesque je doit faire mtn
+
+### Output
+
+Le PDF ne demande pas de nouveau livrable. Il précise comment le rendu final est noté : 14 points pour le groupe et 6 points pour l'oral individuel. Voici les actions à faire :
+
+1. **Découper le projet en 4 modules, avec un responsable chacun**, dans `CONTRIBUTIONS.md`. Le brief prévoit des groupes de 4 et vous êtes 3, donc il faut demander à la prof comment adapter.
+2. **Corriger le notebook**, car une fuite de données non détectée plafonne la note technique à 10/20 : test sur les sujets réservés, plis groupés par sujet, TF-IDF dans un `Pipeline`, seeds fixées.
+3. **Choisir 4 à 6 prompts « contraints » pour `PROMPT_LOG.md`**, au moins un par étudiant. Ils doivent montrer le passage d'un prompt vague à un prompt qui précise le schéma, la limite anti-fuite, les hypothèses et un plan de repli.
+4. **Documenter au moins 4 erreurs de l'IA dans `AI_AUDIT.md`**, au moins une par étudiant, avec la cause et la vérification du correctif.
+5. **Archive** : remettre `PROMPT_LOG.md` à la racine, figer les versions dans `requirements.txt`, puis faire le rapport PDF avec des intervalles de confiance et l'analyse des erreurs.
+6. **Oral** : chaque étudiant doit pouvoir expliquer chaque ligne de son module.
+
+La priorité immédiate est de se répartir les modules et de corriger le split.
+
+## 2026-11-27 — Reconciling the Project Guidelines with the governance brief
+
+- **Student** — Riyane Idrissi Kaitouni
+- **AI model** — Claude Code (Claude Opus 5.5, `claude-opus-5-5`)
+- **Purpose** — Compare the 29-slide Project Guidelines with the Governance Policy brief and adjust the project plan.
+- **Checks** — Read all 29 slides. Compared team size, governance file counts and location, the Step 2 and Step 3 requirements, the report template and language rule, and the milestone weights against the brief and the current project specification.
+
+### Exact prompt
+
+> y'a lui aussi
+
+### Output
+
+Les deux documents se complètent. Les guidelines ajoutent surtout des points sur le contenu technique. Elles autorisent les groupes de 2 à 4 : être 3, c'est OK. Elles demandent 3–5 prompts et 3 erreurs d'IA, contre 4–6 et 4 dans le brief. On vise les chiffres les plus stricts, et ce sont les fichiers du dossier `ai_governance/` qui feront foi. Le plan doit s'élargir au-delà de LR + CNB :
+- un pipeline « autoML v0.1 » avec plusieurs modèles standards et du tuning d'hyperparamètres ;
+- des benchmarks issus de l'état de l'art ;
+- un ensemble ;
+- un modèle hors cours justifié par un article scientifique.
+
+Le rapport doit être en anglais, sinon la note est divisée par 2, et LaTeX rapporte +1 à +2. Chaque erreur d'IA doit montrer la version avant et après la correction.
+
+## 2026-11-27 — Concrete Week 3 action list
+
+- **Student** — Riyane Idrissi Kaitouni
+- **AI model** — Claude Code (Claude Opus 5.5, `claude-opus-5-5`)
+- **Purpose** — Turn the Week 3 milestone and the Step 2–3 guidelines into a task list.
+- **Checks** — Compared the Week 3 assessment criteria (model relevance, experimental methodology, comparison with the baseline, analysis of results) with the open Week 2 items and the governance requirements.
+
+### Exact prompt
+
+> donc concretement c quoi les actions a faire la pour le week 3
+
+### Output
+
+Week 3 : terminer les points ouverts du Week 2, c'est-à-dire le split par sujets et TF-IDF + LR. Ensuite, comparer plusieurs modèles standards avec un tuning en `GroupKFold`, puis les évaluer sur les deux tests avec le F1 de la classe IA, le FPR et des IC bootstrap. Terminer par l'analyse des erreurs et le rapport Week 3 en anglais. Chaque étudiant ajoute au moins un prompt contraint et une erreur d'IA vérifiée. L'ensemble et le modèle hors cours peuvent être démarrés en Week 3 et finis en Week 4.
+
+## 2026-11-27 — Restart from Week 2 using only the course documents
+
+- **Student** — Riyane Idrissi Kaitouni
+- **AI model** — Claude Code (Claude Opus 5.5, `claude-opus-5-5`)
+- **Purpose** — List the required work from Week 2 onward using only the instructor's Project Guidelines and Governance Policy, setting aside the team's own Markdown documents.
+- **Checks** — Mapped the milestone table, Steps 2 and 3, the report template, and the governance rubric to the current Week2.ipynb code.
+
+### Exact prompt
+
+> bon ok ne regarde pas les md qui sont dedans, la actuellement reprennons depuis le week 2, et on va se baser uniquement sur ce qui es demandé dans les fichiers du projet donné par la prof. EN faisant il faut qu'on fasse quoi
+
+### Output
+
+Liste des tâches par semaine, d'après les deux PDF de la prof :
+- **Week 2 :** analyse des données, prétraitement justifié, plan d'apprentissage et de test anti-fuite, baseline avec calibration justifiée, benchmarks de l'état de l'art, pipeline autoML v0.1, risques et plan.
+- **Week 3 :** limites de la v0.1, versions avancées, ensemble, un modèle hors cours avec un article de référence, comparaison avec la baseline.
+- **Week 4 :** rapport en anglais selon le modèle de plan et oral.
+
+La gouvernance s'applique tout au long du projet. Le test sur des sujets inédits n'est pas imposé par la prof : c'est un choix de l'équipe.
+
+## 2026-11-27 — Review of a teammate's Week 3 notebook
+
+- **Student** — Riyane Idrissi Kaitouni
+- **AI model** — Claude Code (Claude Opus 5.5, `claude-opus-5-5`)
+- **Purpose** — Check what a teammate's Week 3 notebook (local copy in Downloads) implements and whether it meets the instructor's Week 3 and governance requirements.
+- **Checks** — Read every cell and its saved outputs, parsed the full results table, and compared the code with Step 3 of the Project Guidelines and the Governance Policy rubric. The notebook was not re-run.
+
+### Exact prompt
+
+> la dedans quesqui a ete fait et esque ca respecte
+
+### Output
+
+Le notebook met en place :
+- le nettoyage des doublons (12 lignes retirées) ;
+- le split par sujets avec un test « sujets connus » aux mêmes effectifs ;
+- `StratifiedGroupKFold(3)`, avec TF-IDF dans le pipeline ;
+- le tuning de la régression logistique et de Complement NB ;
+- un soft voting ;
+- l'évaluation avec F1 IA et FPR sur les deux tests.
+
+Il n'y a pas de fuite détectée. Le F1 de la régression logistique passe de 0,992 sur les sujets connus à 0,896 sur les sujets inédits. Il manque pour la Step 3 et le brief :
+- les intervalles de confiance ;
+- d'autres modèles standards ;
+- un modèle hors cours appuyé sur un article ;
+- la validation de l'ensemble avant le test ;
+- l'analyse des erreurs et des limites ;
+- la variabilité selon les sujets réservés ;
+- la déclaration de l'usage de l'IA.

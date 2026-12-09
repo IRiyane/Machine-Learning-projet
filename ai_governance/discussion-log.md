@@ -101,3 +101,35 @@ The grouped grid searches chose C = 4.0 for logistic regression and alpha = 1.0 
 ## 2026-11-27 — Week 4 experiments
 
 The Week 4 plan is to tune the soft-voting threshold, test logistic regression with character-level TF-IDF, and fine-tune DistilBERT. Settings will be chosen through validation grouped by prompt. [Week 4 experiment plan](../report/Week%203.%20Topic-Based%20Evaluation%20and%20Ensemble%20Learning.md#week-4-experiments)
+
+## 2026-11-27 — Course governance policy and final submission plan
+
+The Project Brief & Governance Policy grades the final submission on 14 group points and 6 individual defense points. It requires four modules with one owner each in `CONTRIBUTIONS.md`, 4–6 constrained prompts in `PROMPT_LOG.md`, and at least four verified AI errors in `AI_AUDIT.md`. Each student must author at least one prompt entry and one audit entry. Penalties apply to undisclosed AI use (−4), uncaught leakage (technical grade capped at 10/20), a missing individual entry (−2 per student), and a non-compliant archive (−2).
+
+Consequences for the project:
+
+- The brief assumes groups of four, and our group has three members. We need to confirm with the instructor how to split four modules among three students.
+- The archive diagram places `PROMPT_LOG.md`, `CONTRIBUTIONS.md`, and `AI_AUDIT.md` at the root next to `ai_governance/`. `PROMPT_LOG.md` is currently inside `ai_governance/`, and the README still links it at the root.
+- The current prompt log records every request, mostly as short unconstrained prompts from one student. The submitted log needs 4–6 selected prompts that show iteration from bare to constrained prompts: data schema, leakage boundaries, assumptions, and fallbacks. The full history can stay in `ai_governance/` as a working record.
+- The random split and five stratified folds share all 15 topics. We must move to the topic holdout and grouped folds, and fit TF-IDF inside a pipeline, before reporting results.
+- The final report must include uncertainty estimates, such as bootstrap confidence intervals on AI-class F1 and the false positive rate, and a discussion of failure modes, including source and topic confounds.
+
+Open questions: module split for three students, the group number for the archive name, and which verified AI errors each student will document.
+
+## 2026-11-27 — Project Guidelines compared with the governance brief
+
+The 29-slide Project Guidelines complement the governance brief. Decisions and consequences:
+
+- **Team size.** The guidelines allow teams of 2–4 students, so a three-person team is valid. We still need to agree how to divide the pipeline into modules with one owner each.
+- **Governance counts.** The guidelines ask for 3–5 prompts and at least 3 audited errors, and the brief asks for 4–6 prompts and at least 4 errors. We will meet the stricter brief: 4–6 prompts and at least 4 errors, with at least one of each per student.
+- **Governance location.** The guidelines place `PROMPT_LOG.md` and `AI_AUDIT.md` in an AI-governance folder, while the brief's archive diagram is ambiguous. We will keep both files in `ai_governance/` and confirm with the instructor. `AI_AUDIT.md` and `CONTRIBUTIONS.md` are still at the repository root.
+- **Audit evidence.** Each audit entry must show the version update. We will link the commit before and after each correction.
+- **Scope beyond the specification.** Step 2 asks for state-of-the-art benchmarks, a justified model calibration, a first "autoML" pipeline (data preparation, feature engineering, several standard algorithms, and hyperparameter optimization), risks, failure modes, and a prioritized plan. Step 3 asks for advanced versions of course algorithms, an ensemble, and one algorithm outside the course, such as a neural network, justified by a scientific paper. Our specification currently plans only logistic regression and Complement Naive Bayes, so the work plan must be extended.
+- **Report.** The report must be in English, or the grade is divided by two. LaTeX earns 1–2 bonus points. We will follow the template: business scope, problem formalisation, methodology (missing values, imbalance, outliers, splitting, hyperparameters), results, and discussion.
+- **Milestone weights.** Week 1 counts for 15%, Week 2 for 25%, Week 3 for 30%, and Week 4 for 30%.
+
+Open questions: the module split, the final governance file location, and which out-of-course model and reference paper to use.
+
+## 2026-11-27 — Results of the AI-generated Week 3 notebook (unmerged)
+
+Claude Code generated and ran `notebooks/Week3.ipynb`. It holds out Exploring Venus, Facial action coding system, and Phones and driving (seed 0), removes 6 normalized duplicates (keeping the first copy), and tunes five TF-IDF pipelines with `GroupKFold(3)` by topic. On the unseen-topic test, the AI-class F1 ranges from 0.856 (linear SVM) to 0.935 (random forest), compared with 0.977–0.997 on familiar topics. 95% bootstrap intervals do not overlap between the two tests. Linear models flag 8–9% of unseen-topic human essays as AI, mostly on Exploring Venus (14.6%). A logistic-regression threshold chosen on out-of-fold training predictions lowers the unseen-topic FPR from 8.1% to 1.3%, while AI recall falls from 0.955 to 0.885. A teammate's separate Week 3 notebook uses different held-out topics. The team still needs to choose which notebook to keep and merge the other's additions.
