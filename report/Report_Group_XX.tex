@@ -109,6 +109,8 @@ For model selection we use \texttt{StratifiedGroupKFold} with 3 folds grouped by
 
 \paragraph{DistilBERT (model outside the course).} DistilBERT is a smaller version of BERT obtained by knowledge distillation \cite{distilbert}. It keeps about 97\% of BERT's language understanding with 40\% fewer parameters and runs 60\% faster. Unlike TF-IDF, it reads the words in order and was pretrained on a large English corpus, so it can use sentence structure and style, not only word counts. We chose it because its size let us fine-tune it on a laptop GPU (RTX 4060). We fine-tune the \texttt{distilbert-base-uncased} checkpoint for one epoch with AdamW (learning rate $2\times10^{-5}$, batch size 16). Each essay is cut to its first 256 tokens.
 
+\paragraph{Frozen DistilBERT.} To see how much of the result comes from fine-tuning, we also train DistilBERT with its pretrained encoder frozen. Only the new classification head (592,130 parameters) is updated, with the same data, seed and settings as the full model.
+
 \subsection{Hyperparameters}
 
 We tuned logistic regression and Complement NB with \texttt{GridSearchCV}, maximising the AI-class F1 over the three grouped folds:
@@ -122,7 +124,7 @@ The character model reuses $C = 4$. We did not tune the MLP or DistilBERT becaus
 
 \section{Results}
 
-Table~\ref{tab:results} gives the scores of all models on both tests. The 95\% intervals in brackets come from 10,000 bootstrap resamples of the test essays. They are computed in the Week 4 notebook, so only the models evaluated there have one.
+Table~\ref{tab:results} gives the scores of all models on both tests. The 95\% intervals in brackets come from 10,000 bootstrap resamples of the test essays. They are computed in our final comparison notebook from the confusion matrix of each model. Logistic regression and Complement NB alone are not part of this comparison, so they have no interval.
 
 \begin{table}[h]
 \centering
@@ -138,11 +140,12 @@ Model & F1 (AI) & FPR & F1 (AI) & FPR \\
 Majority baseline & 0.000 & 0.00\% & 0.000 & 0.00\% \\
 Word TF-IDF + LogReg & 0.992 & 0.17\% & 0.896 & 3.10\% \\
 Word TF-IDF + Complement NB & 0.930 & 2.96\% & 0.857 & 0.62\% \\
-Soft vote ($t = 0.5$) & 0.977 [0.971, 0.983] & 0.62\% & 0.903 [0.891, 0.914] & 0.62\% [0.41, 0.87] \\
-Soft vote ($t = 0.83$) & 0.948 [0.939, 0.956] & 0.00\% & 0.759 [0.739, 0.778] & 0.05\% [0.00, 0.12] \\
-Char TF-IDF + LogReg & 0.992 [0.988, 0.995] & 0.12\% & 0.902 [0.890, 0.914] & 3.22\% [2.70, 3.77] \\
-Word TF-IDF + MLP & 0.992 [0.989, 0.995] & 0.19\% & 0.905 [0.894, 0.917] & 1.68\% [1.30, 2.09] \\
-DistilBERT & 0.973 [0.967, 0.979] & 1.68\% & 0.932 [0.923, 0.941] & 4.83\% [4.19, 5.49] \\
+Soft vote ($t = 0.5$) & 0.977 [0.972, 0.983] & 0.62\% & 0.903 [0.891, 0.914] & 0.62\% [0.39, 0.88] \\
+Soft vote ($t = 0.83$) & 0.948 [0.939, 0.956] & 0.00\% & 0.759 [0.740, 0.779] & 0.05\% [0.00, 0.12] \\
+Char TF-IDF + LogReg & 0.992 [0.988, 0.995] & 0.12\% & 0.902 [0.891, 0.914] & 3.22\% [2.69, 3.76] \\
+Word TF-IDF + MLP & 0.992 [0.989, 0.995] & 0.19\% & 0.905 [0.894, 0.917] & 1.68\% [1.30, 2.08] \\
+DistilBERT (fine-tuned) & 0.973 [0.967, 0.979] & 1.68\% & 0.932 [0.923, 0.941] & 4.83\% [4.18, 5.49] \\
+DistilBERT (frozen encoder) & 0.857 [0.844, 0.869] & 10.38\% & 0.869 [0.856, 0.882] & 7.23\% [6.48, 8.02] \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -162,12 +165,13 @@ Soft vote ($t = 0.5$) & 26 & 232 & 0.979 & 0.838 \\
 Soft vote ($t = 0.83$) & 2 & 553 & 0.998 & 0.613 \\
 Char TF-IDF + LogReg & 134 & 144 & 0.906 & 0.899 \\
 Word TF-IDF + MLP & 70 & 189 & 0.947 & 0.868 \\
-DistilBERT & 201 & 6 & 0.876 & 0.996 \\
+DistilBERT (fine-tuned) & 201 & 6 & 0.876 & 0.996 \\
+DistilBERT (frozen encoder) & 301 & 99 & 0.815 & 0.931 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Every text model beats the majority baseline by a wide margin. Every one of them is also worse on unseen topics than on familiar ones, and for every model with intervals, the familiar and unseen F1 intervals do not overlap. Logistic regression goes from 24 errors on the familiar test to 294 on the unseen test.
+All text models beat the majority baseline by a wide margin. Apart from the frozen DistilBERT, they all have a lower F1 on unseen topics than on familiar ones, and where we have intervals, the two F1 intervals do not overlap. Logistic regression goes from 24 errors on the familiar test to 294 on the unseen test.
 
 The grouped cross-validation predicted this drop well. Its F1 for logistic regression (0.874) is close to the unseen-topic score (0.896) and far from the familiar-topic score (0.992). A random cross-validation, as in Week 2, would have given an over-optimistic estimate.
 
@@ -176,6 +180,8 @@ On unseen topics, the soft vote gets a slightly higher F1 than logistic regressi
 Moving the vote's threshold to 0.83 brings false alerts down to 2, but the model then misses 553 of the 1,429 AI essays. The threshold was chosen on validation folds, where the default vote had an FPR of 11.3\%, much higher than on the test (0.62\%). The difficulty of new topics varies a lot from one prompt to another, so a threshold tuned on some prompts does not transfer exactly to others.
 
 Character n-grams did not help: the word model's F1 (0.896) and FPR (3.10\%) both fall inside the character model's intervals. The MLP is a good compromise, with an F1 of 0.905 and an FPR of 1.68\%. DistilBERT finds almost every AI essay (recall 0.996) and has the best F1, but it flags 201 human essays, which is about one in twenty.
+
+Freezing the encoder makes DistilBERT much worse: its F1 on unseen topics falls from 0.932 to 0.869 and it flags 301 human essays (7.23\%). Most of the gain therefore comes from fine-tuning the whole model, not from the pretrained representation alone. The frozen model is also the only one whose F1 is not lower on unseen topics (0.869 against 0.857). Its encoder never sees our training prompts, so it may rely less on their vocabulary, but its scores are low on both tests.
 
 \section{Discussion}
 
@@ -191,7 +197,7 @@ It depends on how many false accusations a school accepts. If we follow our init
 \item Human and AI essays come from different sources. Human essays are school essays from the PERSUADE corpus, while AI essays were generated in 2023 with their own instructions. Part of what the models learn may be the source (length, formatting, spelling mistakes) rather than human versus AI writing. Recent LLMs may also write differently.
 \item Detectors can be unfair to some writers. Liang et al.\ showed that GPT detectors flag essays by non-native English speakers much more often \cite{liang}. We did not measure this, because the dataset does not identify these students.
 \item The MLP and DistilBERT settings were not tuned, DistilBERT was trained for one epoch only, and it reads only the first 256 tokens of essays that average about 400 words. Both could probably do better.
-\item The Week 4 ideas (threshold, character n-grams, MLP, DistilBERT) came after we saw the Week 3 test results, and we pick the ``best'' model on the same test sets that measure it. Their settings were fixed before running them on the tests, but a new set of prompts would be needed for a fully independent score.
+\item The Week 4 ideas (threshold, character n-grams, MLP, DistilBERT and its frozen variant) came after we saw the Week 3 test results, and we pick the ``best'' model on the same test sets that measure it. Their settings were fixed before running them on the tests, but a new set of prompts would be needed for a fully independent score.
 \item We did not calibrate the probabilities. Naive Bayes is known to give extreme probabilities, so the averaged score of the vote should not be read as a true probability of being AI.
 \end{itemize}
 
