@@ -4,6 +4,19 @@ Add an entry for each substantial project request. Include the date, student, AI
 
 For the course submission, select 4–6 significant prompts from this log, with at least one per student.
 
+## Selected prompts for the submission
+
+Our early prompts were short questions without context ("Peux tu annoter le code"). The selected prompts show how we learned to give the AI the data schema, the leakage boundaries, our sources and explicit constraints.
+
+| Student | Prompt | Why we selected it |
+| --- | --- | --- |
+| Nathan Kang | [Week 3 topic holdout and Lab 6](#2026-11-27--week-3-topic-holdout-and-lab-6) | Asks for a new notebook that holds out whole topics to avoid data leakage, building on Week 2 and Lab 6. |
+| Nathan Kang | [Explain the Week 3 notebook and leakage controls](#2026-11-27--explain-the-week-3-notebook-and-leakage-controls) | Checks, cell by cell, how the code prevents leakage. |
+| Lucas Goutodier | [Explain the topic split and check for leakage](#2026-12-09--explain-the-topic-split-and-check-for-leakage) | Gives the code, the columns and the split sizes, forbids changing the split and asks for stated assumptions. The answer contained an error recorded in the AI audit. |
+| Riyane Idrissi Kaitouni | [Restart from Week 2 using only the course documents](#2026-11-27--restart-from-week-2-using-only-the-course-documents) | Restricts the AI to the instructor's documents and sets aside the team's own notes. |
+| Riyane Idrissi Kaitouni | [Write the final report](#2026-12-09--write-the-final-report) | Sets the audience, the tone and the course notions to use, with the three lectures attached. |
+| Riyane Idrissi Kaitouni | [Second review of the final report](#2026-12-09--second-review-of-the-final-report) | Asks for a list of changes instead of a rewrite. The review found an error recorded in the AI audit. |
+
 ## 2026-11-20 — Week 2 notebook review
 
 - **Student** — Nathan Kang
